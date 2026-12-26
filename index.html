@@ -624,7 +624,7 @@
   .next:disabled { visibility: hidden; }
   .action { width: 100%; background: var(--surface); border: 1.5px solid var(--line); }
   .action.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .export-text {
+  .data-text {
     width: 100%;
     height: 10rem;
     padding: 12px;
@@ -688,6 +688,7 @@
   .records-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .records-head h2 { font-size: 1.5rem; font-weight: 700; }
   .text-button { min-height: 2.75rem; padding-inline: .5rem 0; color: var(--accent-text); font-size: 1rem; font-weight: 700; }
+  #welcome-load { justify-self: center; padding-inline: 1rem; }
   .record-lists { display: grid; gap: 1rem; min-width: 0; }
   .list-block { display: grid; gap: .25rem; min-width: 0; }
   .list-block h3 { color: var(--muted); font-size: .9375rem; font-weight: 700; }
@@ -818,6 +819,7 @@
         <svg class="icon chevron"><use href="#i-chevron"/></svg>
       </button>
     </div>
+    <button id="welcome-load" class="text-button">学習データを読み込む</button>
   </section>
 
   <section id="placement" class="lesson" hidden>
@@ -1001,7 +1003,9 @@
       </div>
     </div>
     <button id="export" class="action">学習データをコピー</button>
-    <textarea id="export-text" class="export-text" aria-label="学習データ" readonly hidden></textarea>
+    <textarea id="export-text" class="data-text" aria-label="学習データ" readonly hidden></textarea>
+    <button id="load" class="action">学習データを読み込む</button>
+    <textarea id="load-text" class="data-text" aria-label="コピーした学習データ" hidden></textarea>
     <button id="erase" class="action">記録とレベルをすべて消す</button>
   </section>
 </main>

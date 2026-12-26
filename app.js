@@ -1679,10 +1679,8 @@
       && [entry.score, entry.at, entry.correct, entry.total].every(Number.isFinite);
 
     // 保存データの形が想定と違う項目は捨てて、その項目だけ最初の状態に戻す
-    function read() {
+    function clean(saved) {
       const data = fresh();
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { /* 読めないときは最初の状態で始める */ }
       if (!isRecord(saved)) return data;
       if (saved.sound === false) data.sound = false;
       if (saved.music === false) data.music = false;
@@ -1711,6 +1709,12 @@
       return data;
     }
 
+    function read() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { /* 読めないときは最初の状態で始める */ }
+      return clean(saved);
+    }
+
     const self = {
       data: read(),
       save() {
@@ -1719,6 +1723,14 @@
       reset() {
         self.data = fresh();
         self.save();
+      },
+      // コピーした文字を学習データとして読む。学習データでなければ null
+      parse(text) {
+        let copied = null;
+        try { copied = JSON.parse(text); } catch { /* 学習データではない文字 */ }
+        if (!isRecord(copied) || !isRecord(copied.totals) || !isRecord(copied.streak)) return null;
+        // レベルの進みは、アプリでコピーすると progress、前のアドレスのページでコピーすると course に入っている
+        return clean({ ...copied, course: copied.course ?? copied.progress });
       },
     };
     return self;
@@ -2888,7 +2900,7 @@
     fillRows($('history-list'), history.slice(0, 10).map(entry => recordRow(entry, true)), 'まだ記録がありません。');
   }
 
-  // 苦手な問題を調べられるように、保存している学習の記録を文字にする
+  // 苦手な問題を調べられるように、保存している学習の記録を文字にする。review は、読み込んで元に戻すときに使う
   function studyText() {
     const { course: progress, totals, streak, best, history, review } = store.data;
     const missed = Object.values(review)
@@ -2904,7 +2916,7 @@
           ...(isMix(mixed) && { mixed: mixed.sys }),
         };
       });
-    return JSON.stringify({ progress, totals, streak, best, history, missed });
+    return JSON.stringify({ progress, totals, streak, best, history, missed, review });
   }
 
   async function copyStudyData() {
@@ -2926,6 +2938,49 @@
   function resetExport() {
     $('export').textContent = '学習データをコピー';
     $('export-text').hidden = true;
+  }
+
+  // 読み込んだ学習データ。今の記録と入れかえてよいか、もう一度押してもらう間だけ持っておく
+  let incoming = null;
+
+  function resetLoad() {
+    incoming = null;
+    for (const id of ['load', 'welcome-load']) $(id).textContent = '学習データを読み込む';
+    $('load-text').hidden = true;
+  }
+
+  function replaceRecords(button) {
+    const { sound: effects, speak, music: bgm } = store.data;
+    store.data = { ...incoming, sound: effects, speak, music: bgm };
+    cleanReview();
+    store.save();
+    resetLoad();
+    button.textContent = '読み込みました';
+    if (button.id === 'welcome-load') goHome();
+    else renderRecords();
+  }
+
+  function takeStudyText(button, text) {
+    incoming = store.parse(text);
+    const found = Boolean(incoming);
+    if (found && !course().placed) replaceRecords(button);
+    else button.textContent = found ? 'もう一度押すと、今の記録と入れかえます' : 'コピーした学習データを下に貼り付けてください';
+    return found;
+  }
+
+  async function loadStudyData(button) {
+    if (incoming) {
+      replaceRecords(button);
+      return;
+    }
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch { /* 貼り付けを許可されないときは、下の欄で受け取る */ }
+    if (takeStudyText(button, text)) return;
+    const box = $('load-text');
+    button.after(box);
+    box.value = '';
+    box.hidden = false;
+    box.focus();
   }
 
   function disarmErase() {
@@ -3316,6 +3371,7 @@
   function openRecords() {
     disarmErase();
     resetExport();
+    resetLoad();
     renderRecords();
     show('records');
   }
@@ -3388,6 +3444,8 @@
   $('records-open').addEventListener('click', openRecords);
   $('records-back').addEventListener('click', goHome);
   $('export').addEventListener('click', copyStudyData);
+  for (const id of ['load', 'welcome-load']) $(id).addEventListener('click', event => loadStudyData(event.currentTarget));
+  $('load-text').addEventListener('input', ({ target }) => takeStudyText(target.previousElementSibling, target.value));
   $('erase').addEventListener('click', () => {
     const erase = $('erase');
     if (erase.dataset.armed === undefined) {
