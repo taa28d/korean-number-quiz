@@ -1,4 +1,4 @@
-<h1 align="center">韓国語 数詞クイズ</h1>
+<h1 align="center">Seoul Letters</h1>
 
 <p align="center"><a href="https://taa28d.github.io/korean-number-quiz/"><img src=".github/desk.svg" width="100%" alt="ハングルの積み木と、アプリを開いたスマホが机に置いてある"></a></p>
 

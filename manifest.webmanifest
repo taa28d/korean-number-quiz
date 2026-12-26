@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "韓国語 数詞クイズ",
-  "short_name": "数詞クイズ",
-  "description": "韓国語の数の言い方を、理解度テストで決めたレベルから4択で覚えるクイズです。",
+  "name": "Seoul Letters",
+  "short_name": "Seoul Letters",
+  "description": "はじめての韓国語を、理解度テストで決めたレベルから4択で覚えるクイズです。",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",

@@ -1641,6 +1641,7 @@
   /* ━━ 8. 保存（localStorage） ━━
      ブラウザの中の小さな保存場所。使えない環境でも、その場では普通に遊べるようにする。 */
 
+  // 「Seoul Letters」になる前からの名前。変えると今までの記録が読めなくなるので、このまま使う
   const STORE_KEY = 'korean-number-quiz';
   const HISTORY_SIZE = 30;
   const ATTACK_SECONDS = 60;

@@ -1,6 +1,6 @@
 // アプリのファイルを端末に保存し、通信がなくても開けるようにする。
 // 開くときは保存済みのものをすぐ表示し、裏で新しい版を取りに行く（次に開いたときに反映）。
-const CACHE = 'korean-number-quiz-v2';
+const CACHE = 'korean-number-quiz-v3';
 // 保存場所は taa28d.github.io のほかのアプリと共有なので、消してよいのはこの名前で始まるものだけ
 const PREFIX = 'korean-number-quiz-';
 const FILES = [
